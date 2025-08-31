@@ -1,0 +1,59 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:15
+        env:
+          POSTGRES_DB: rentflow
+          POSTGRES_USER: rentflow
+          POSTGRES_PASSWORD: rentflow
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd="pg_isready" --health-interval=10s --health-timeout=5s --health-retries=5
+      redis:
+        image: redis:7
+        ports:
+          - 6379:6379
+    env:
+      RENTFLOW_DB_URL: postgresql+psycopg2://rentflow:rentflow@localhost:5432/rentflow
+      RENTFLOW_REDIS_URL: redis://localhost:6379/0
+      RENTFLOW_WEBHOOK_API_KEY: test_webhook_key
+      RENTFLOW_JWT_SECRET: supersecret
+      RENTFLOW_JWT_ALGORITHM: HS256
+      RENTFLOW_ACCESS_TOKEN_EXPIRE_MINUTES: 60
+      RENTFLOW_CORS_ORIGINS: http://localhost:5173
+      RENTFLOW_ENV: test
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install dependencies
+        run: |
+          cd backend
+          pip install -r requirements.txt
+      - name: Run migrations
+        run: |
+          cd backend
+          alembic upgrade head
+      - name: Lint
+        run: |
+          cd backend
+          black --check app
+          isort --check-only app
+          flake8 app
+      - name: Run tests
+        run: |
+          cd backend
+          pytest --maxfail=1 --disable-warnings --cov=app

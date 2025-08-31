@@ -1,0 +1,35 @@
+[
+  {
+    "vendor": "VendorA",
+    "event_type": "lease_created",
+    "payload": {
+      "property_id": "P1",
+      "unit_number": "101",
+      "tenant_name": "Alice Smith",
+      "lease_start": "2024-01-01",
+      "lease_end": "2024-12-31",
+      "rent_amount": 1200
+    }
+  },
+  {
+    "vendor": "VendorB",
+    "type": "payment_made",
+    "data": {
+      "unit": "101",
+      "property": "P1",
+      "tenant": "Alice Smith",
+      "amount": 1200,
+      "date": "2024-02-01"
+    }
+  },
+  {
+    "vendor": "VendorA",
+    "event_type": "lease_terminated",
+    "payload": {
+      "property_id": "P1",
+      "unit_number": "101",
+      "tenant_name": "Alice Smith",
+      "termination_date": "2024-06-30"
+    }
+  }
+]
