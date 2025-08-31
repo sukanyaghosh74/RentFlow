@@ -21,7 +21,7 @@
 ### 1. Clone and configure
 
 ```sh
-git clone https://github.com/your-org/rentflow.git
+git clone https://github.com/sukanyaghosh74/rentflow.git
 cd rentflow
 cp .env.example .env
 ```
